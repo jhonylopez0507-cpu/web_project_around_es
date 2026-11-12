@@ -1,3 +1,5 @@
+import { setEventListeners, resetValidation } from "./validate.js";
+
 const initialCards = [
   {
     name: "Valle de Yosemite",
@@ -25,6 +27,8 @@ const initialCards = [
   },
 ];
 
+const ESCAPE_KEY = "Escape";
+
 // Elementos del perfil
 const profileName = document.querySelector(".profile__title");
 const profileDescription = document.querySelector(".profile__description");
@@ -50,7 +54,8 @@ const imagePopup = document.querySelector("#image-popup");
 const popupImage = imagePopup.querySelector(".popup__image");
 const popupCaption = imagePopup.querySelector(".popup__caption");
 
-// Botones de cierre de todas las ventanas emergentes
+// Todas las ventanas emergentes y sus botones de cierre
+const popups = document.querySelectorAll(".popup");
 const closeButtons = document.querySelectorAll(".popup__close");
 
 // Contenedor de tarjetas y plantilla
@@ -60,12 +65,26 @@ const cardTemplate = document
   .content.querySelector(".card");
 
 // Funciones reutilizables: reciben el modal como argumento
+function handleEscapeClose(evt) {
+  if (evt.key === ESCAPE_KEY) {
+    closeModal(document.querySelector(".popup_is-opened"));
+  }
+}
+
 function openModal(modal) {
   modal.classList.add("popup_is-opened");
+  document.addEventListener("keydown", handleEscapeClose);
 }
 
 function closeModal(modal) {
   modal.classList.remove("popup_is-opened");
+  document.removeEventListener("keydown", handleEscapeClose);
+}
+
+function handleOverlayClick(evt) {
+  if (evt.target === evt.currentTarget) {
+    closeModal(evt.currentTarget);
+  }
 }
 
 function fillProfileForm() {
@@ -75,7 +94,14 @@ function fillProfileForm() {
 
 function handleOpenEditModal() {
   fillProfileForm();
+  resetValidation(profileForm);
   openModal(editPopup);
+}
+
+function handleOpenNewCardModal() {
+  newCardForm.reset();
+  resetValidation(newCardForm);
+  openModal(newCardPopup);
 }
 
 function handleProfileFormSubmit(evt) {
@@ -131,13 +157,10 @@ function handleCardFormSubmit(evt) {
   evt.preventDefault();
   renderCard(cardNameInput.value, cardLinkInput.value, cardsList);
   closeModal(newCardPopup);
-  newCardForm.reset();
 }
 
 editButton.addEventListener("click", handleOpenEditModal);
-addButton.addEventListener("click", function () {
-  openModal(newCardPopup);
-});
+addButton.addEventListener("click", handleOpenNewCardModal);
 
 closeButtons.forEach(function (closeButton) {
   closeButton.addEventListener("click", function () {
@@ -145,8 +168,16 @@ closeButtons.forEach(function (closeButton) {
   });
 });
 
+// "mousedown" evita cerrar la ventana si se suelta el clic fuera tras seleccionar texto
+popups.forEach(function (popup) {
+  popup.addEventListener("mousedown", handleOverlayClick);
+});
+
 profileForm.addEventListener("submit", handleProfileFormSubmit);
 newCardForm.addEventListener("submit", handleCardFormSubmit);
+
+setEventListeners(profileForm);
+setEventListeners(newCardForm);
 
 // renderCard() antepone cada tarjeta, así que se recorre el array al revés
 // para que las tarjetas iniciales se vean en su orden original
