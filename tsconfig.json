@@ -1,20 +1,11 @@
 {
   "compilerOptions": {
-    // File Layout
     "rootDir": "./src",
     "outDir": "./public",
-
-    // Environment Settings
     "module": "es6",
     "target": "es2016",
     "lib": ["es2016", "dom"],
     "types": [],
-
-    // Stricter Typechecking Options
-    "noUncheckedIndexedAccess": false,
-    "exactOptionalPropertyTypes": false,
-
-    // Recommended Options
     "strict": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
