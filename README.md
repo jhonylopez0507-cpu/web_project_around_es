@@ -1,65 +1,68 @@
 # Around The U.S.
 
-Proyecto web de TripleTen (Sprint 7) con un perfil de usuario y una galería de tarjetas totalmente interactiva: se pueden crear, dar "me gusta", eliminar y ampliar. Ahora, además, los formularios se validan en tiempo real y las ventanas emergentes se pueden cerrar con la tecla Esc o haciendo clic fuera de ellas. Es la parte front-end de una aplicación web.
-
-**Demo en GitHub Pages:** https://jhonylopez0507-cpu.github.io/web_project_around_es/
+Proyecto web de TripleTen (Sprint 8) con un perfil de usuario y una galería de tarjetas totalmente interactiva: se pueden crear, dar "me gusta", eliminar y ampliar. En esta versión todo el código se refactorizó con **Programación Orientada a Objetos (POO)** y se migró a **TypeScript**, con una clase por responsabilidad. Es la parte front-end de una aplicación web.
 
 ## Descripción del proyecto
 
-Around The U.S. es una página responsiva construida con HTML, CSS y JavaScript puro. Presenta el perfil de Jacques Cousteau y una cuadrícula de tarjetas con fotografías de paisajes. Las tarjetas se generan con JavaScript a partir de un array de datos y una plantilla HTML, y el usuario puede editar su perfil y administrar las tarjetas desde ventanas emergentes.
+Around The U.S. es una página responsiva construida con HTML, CSS y TypeScript. Presenta el perfil de Jacques Cousteau y una cuadrícula de tarjetas con fotografías de paisajes. Las tarjetas se generan a partir de un array de datos y una plantilla HTML, y el usuario puede editar su perfil y administrar las tarjetas desde ventanas emergentes. El código TypeScript vive en `src/` y se compila con `tsc` hacia `public/`, que contiene el sitio listo para ejecutarse.
 
 ## ¿Qué encontrarás aquí?
 
 - **Perfil de usuario:** avatar, nombre, descripción y botón de edición.
 - **Edición de perfil:** ventana emergente con un formulario precargado con los datos actuales; los cambios se reflejan al guardar.
 - **Galería de tarjetas:** seis tarjetas iniciales generadas desde el array `initialCards`.
-- **Agregar tarjetas:** ventana emergente con título y enlace de imagen; la nueva tarjeta aparece como la primera de la galería.
+- **Agregar tarjetas:** ventana emergente con título y enlace de imagen; la nueva tarjeta aparece como la primera de la galería. También se envía con la tecla Enter.
 - **Botón "Me gusta":** el corazón cambia de color al pulsarlo.
 - **Eliminar tarjetas:** el botón de papelera quita la tarjeta del DOM.
 - **Imagen ampliada:** al hacer clic en una imagen se abre una ventana emergente con la foto grande y su título.
 - **Validación de formularios:** mensajes de error bajo cada campo y botón "Guardar" inactivo mientras el formulario no sea válido.
-- **Cierre de ventanas emergentes:** con el botón de cierre, haciendo clic en la superposición o pulsando Esc.
+- **Cierre de ventanas emergentes:** con el botón de cierre, haciendo clic fuera de la ventana o pulsando Esc.
 
 ## Características técnicas
 
-- HTML semántico (`header`, `main`, `section`, `footer`) y un elemento `<template>` para las tarjetas.
-- Metodología **BEM** para nombrar clases y organizar los estilos por bloques.
-- Diseño adaptable a distintos tamaños de pantalla y fuente **Inter** cargada localmente.
-- JavaScript puro (Vanilla JS), sin librerías ni frameworks.
-- Funciones reutilizables `openModal()` y `closeModal()` para todas las ventanas emergentes.
-- Función `getCardElement()` con **parámetros predeterminados**: si falta el nombre se muestra "Sin título" y si falta el enlace se usa `placeholder.jpg`.
-- Función `renderCard()` que antepone cada tarjeta al contenedor.
-- Manejo de eventos con `addEventListener()` y `preventDefault()` en los formularios.
-- Nombres de variables y funciones en **camelCase**; las funciones empiezan con un verbo.
+- **TypeScript** en modo estricto (`strict`), con interfaces, alias de tipos, genéricos (`Section<T>`) y eventos tipados (`SubmitEvent`, `KeyboardEvent`).
+- **Siete clases ES6**, cada una en su propio archivo dentro de `src/components/`:
+  - `FormValidator`: valida un formulario; métodos privados para revisar campos y activar o desactivar el botón, y métodos públicos `enableValidation()` y `resetValidation()`.
+  - `Card`: crea una tarjeta desde un `<template>` y devuelve un `HTMLElement` con `generateCard()`. Abre la imagen ampliada mediante un callback (`handleCardClick`).
+  - `Section<T>`: renderiza una lista de elementos con `renderItems()` y agrega nuevos con `addItem()`. No tiene marcado propio.
+  - `Popup`: clase padre con `open()`, `close()` y `setEventListeners()`; el cierre con Esc es privado (`handleEscClose()`).
+  - `PopupWithImage`: hereda de `Popup` y sobrescribe `open()` para mostrar imagen y pie de foto.
+  - `PopupWithForm`: hereda de `Popup`; obtiene los valores con `getInputValues()`, sobrescribe `setEventListeners()` para el envío y `close()` para reiniciar el formulario.
+  - `UserInfo`: lee y actualiza los datos del perfil con `getUserInfo()` y `setUserInfo()`.
+- **Bajo acoplamiento:** ninguna clase crea instancias de otra; `index.ts` solo contiene instancias y escuchas de eventos.
+- Constantes y configuración (`defaultFormConfig`, `initialCards`, selectores) en `src/utils/constants.ts`; tipos compartidos en `src/types/types.ts`.
+- Metodología **BEM**, HTML semántico y fuente **Inter** cargada localmente.
+- El listener de la tecla Esc se agrega al abrir una ventana y se elimina al cerrarla.
 - Los datos del usuario nunca se insertan con `innerHTML`.
-- **Validación** con atributos HTML5 (`required`, `minlength`, `maxlength`, `type="url"`, `novalidate`) y la propiedad `validity` (`ValidityState`) de JavaScript, con los mensajes de error por defecto del navegador.
-- **JavaScript modular:** `validate.js` exporta `setEventListeners()` y `resetValidation()`, que `index.js` importa (`type="module"`).
-- El listener de la tecla Esc se agrega al abrir una ventana emergente y se elimina al cerrarla.
+- Nombres en **camelCase**; las funciones y métodos empiezan con un verbo.
 
 ## ¿Cómo se hizo?
 
-- **Etapa 1:** se creó `scripts/index.js` con el array `initialCards`.
-- **Etapa 2:** se programó la ventana "Editar perfil" con `openModal()`, `closeModal()` y el manejo del envío del formulario.
+- **Etapa 1:** se reorganizó el repositorio: `public/` contiene `index.html`, los estilos, las imágenes y las fuentes; `src/` contiene el código TypeScript.
+- **Etapa 2:** se configuró `tsconfig.json` con `rootDir: ./src` y `outDir: ./public`, de modo que `tsc` compila directamente al sitio.
+- **Etapa 3:** se convirtió la lógica de `index.js` y `validate.js` en las clases `FormValidator`, `Card`, `Section`, `UserInfo` y la jerarquía `Popup` → `PopupWithImage` / `PopupWithForm`.
 - **Etapa final:**
-  - Se reemplazaron las tarjetas escritas a mano por un `<template>` y se clonan con `getCardElement()`.
-  - Se agregó la ventana "Agregar una tarjeta" con su controlador `handleCardFormSubmit()`.
-  - Se configuraron los detectores de eventos dentro de `getCardElement()` para "me gusta", eliminar y ampliar la imagen.
-  - Se reutilizaron las mismas funciones del modal para la ventana de imagen.
-- **Sprint 7:**
-  - Se envolvió cada campo en un `label` con su `span` de error y se estilizaron los estados de error y de botón inactivo.
-  - Se creó `scripts/validate.js` con funciones de una sola responsabilidad (`checkInputValidity()`, `toggleButtonState()`, etc.).
-  - Se agregó el cierre por superposición y por Esc, y se restablece la validación cada vez que se abre una ventana.
+  - Se tipó todo el código y se definieron interfaces como `CardData`, `UserData` y `FormConfig`.
+  - Se dejó `index.ts` solo con la creación de instancias y los detectores de eventos.
+  - Se probó cada funcionalidad: tarjetas, me gusta, eliminar, ventanas emergentes, validación y cierre por Esc y por clic fuera.
 
 ## Estructura del proyecto
 
 ```
 web_project_around_es/
-├── blocks/        # Estilos CSS por bloque (BEM)
-├── images/        # Imágenes y recursos gráficos (incluye placeholder.jpg)
-├── pages/         # Archivo principal de estilos (index.css)
-├── scripts/       # Lógica en JavaScript (index.js y validate.js)
-├── vendor/        # Fuentes y estilos normalizados
-├── index.html
+├── public/            # Sitio listo para ejecutarse
+│   ├── blocks/        # Estilos CSS por bloque (BEM)
+│   ├── images/        # Imágenes y recursos gráficos
+│   ├── pages/         # Archivo principal de estilos (index.css)
+│   ├── vendor/        # Fuentes y estilos normalizados
+│   ├── index.html
+│   └── *.js           # JavaScript generado por tsc
+├── src/               # Código fuente TypeScript
+│   ├── components/    # Las siete clases
+│   ├── types/         # Interfaces y tipos
+│   ├── utils/         # Constantes y configuración
+│   └── index.ts
+├── tsconfig.json
 └── README.md
 ```
 
@@ -69,9 +72,16 @@ web_project_around_es/
    ```
    git clone https://github.com/jhonylopez0507-cpu/web_project_around_es.git
    ```
-2. Abre la carpeta del proyecto en tu editor de código.
-3. Abre `index.html` con la extensión **Live Server** (los módulos de JavaScript no funcionan abriendo el archivo directamente con `file://`).
-4. Prueba la galería: pulsa **+** para crear una tarjeta, el corazón para dar "me gusta", la papelera para eliminarla o la imagen para verla ampliada.
+2. Instala TypeScript si aún no lo tienes:
+   ```
+   npm install -g typescript
+   ```
+3. Compila el proyecto desde la raíz del repositorio:
+   ```
+   tsc
+   ```
+4. Abre `public/index.html` con la extensión **Live Server** (los módulos de JavaScript no funcionan abriendo el archivo directamente con `file://`).
+5. Prueba la galería: pulsa **+** para crear una tarjeta, el corazón para dar "me gusta", la papelera para eliminarla o la imagen para verla ampliada.
 
 Los cambios no se guardan al recargar la página: eso requerirá un back-end, que es la siguiente parte de la aplicación.
 
@@ -79,12 +89,13 @@ Los cambios no se guardan al recargar la página: eso requerirá un back-end, qu
 
 - HTML5
 - CSS3 (metodología BEM)
-- JavaScript (Vanilla JS)
-- Git y GitHub Pages
+- TypeScript
+- Programación Orientada a Objetos (POO)
+- Git y GitHub
 
 ## ¿Por qué este proyecto es diferente?
 
-Las tarjetas ya no dependen del HTML: se generan desde datos con una plantilla y una sola función que las construye y les conecta sus eventos. Un mismo par de funciones (`openModal()` y `closeModal()`) controla las tres ventanas emergentes, los parámetros predeterminados evitan que una tarjeta con datos incompletos rompa la página y una validación reutilizable protege ambos formularios sin duplicar código.
+Antes, la lógica vivía en funciones sueltas dentro de un solo archivo. Ahora cada responsabilidad tiene su propia clase: una valida, otra crea tarjetas, otra renderiza listas, otra maneja ventanas emergentes. Las ventanas comparten una clase padre y se especializan por herencia, las clases se comunican mediante callbacks en lugar de crearse unas a otras, y TypeScript detecta errores de tipos antes de ejecutar la página.
 
 ## Autor
 
